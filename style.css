@@ -1,0 +1,301 @@
+/* ============================================
+   ODD STUDIO — styles
+   Palette: ink, bone, a single electric accent
+   ============================================ */
+
+:root {
+  --ink: #0e0e0c;        /* near-black background */
+  --bone: #f3efe6;       /* warm off-white text */
+  --muted: #8a877e;      /* dimmed text */
+  --accent: #4f46ff;     /* electric indigo — the one bold colour */
+  --line: rgba(243,239,230,0.14);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { -webkit-font-smoothing: antialiased; }
+
+body {
+  background: var(--ink);
+  color: var(--bone);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+}
+
+em { font-style: italic; }
+
+/* ---- Reveal animation base state ---- */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+/* ============================================
+   NAV
+   ============================================ */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 32px;
+  mix-blend-mode: difference;   /* logo/links invert over any background */
+}
+.nav__logo {
+  font-family: "Instrument Serif", serif;
+  font-size: 26px;
+  color: var(--bone);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+.nav__logo span { color: var(--accent); }
+.nav__links { display: flex; gap: 28px; }
+.nav__links a {
+  color: var(--bone);
+  text-decoration: none;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  position: relative;
+}
+.nav__links a::after {
+  content: "";
+  position: absolute; left: 0; bottom: -4px;
+  width: 100%; height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s var(--ease);
+}
+.nav__links a:hover::after { transform: scaleX(1); transform-origin: left; }
+
+.nav__sound {
+  display: flex; align-items: center; gap: 8px;
+  background: none; border: none; color: var(--bone);
+  font-family: inherit; font-size: 14px; cursor: pointer;
+}
+.nav__sound-bars { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+.nav__sound-bars i {
+  width: 2px; height: 100%; background: var(--bone);
+  animation: sound 1s ease-in-out infinite;
+}
+.nav__sound-bars i:nth-child(2) { animation-delay: 0.2s; }
+.nav__sound-bars i:nth-child(3) { animation-delay: 0.4s; }
+.nav__sound-bars i:nth-child(4) { animation-delay: 0.1s; }
+.nav__sound.is-muted .nav__sound-bars i { animation-play-state: paused; height: 3px; }
+@keyframes sound {
+  0%, 100% { height: 20%; } 50% { height: 100%; }
+}
+
+/* ============================================
+   HERO
+   ============================================ */
+.hero {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 32px;
+  overflow: hidden;
+}
+.hero__video {
+  position: absolute; inset: 0;
+  z-index: -2;
+}
+/* Scale the iframe to cover the viewport like object-fit:cover */
+.hero__video iframe {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 100vw; height: 56.25vw;      /* 16:9 */
+  min-height: 100vh; min-width: 177.78vh;
+  transform: translate(-50%, -50%);
+  border: 0;
+}
+.hero__overlay {
+  position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(14,14,12,0.4) 0%, rgba(14,14,12,0.75) 100%);
+}
+.hero__eyebrow {
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+.hero__title {
+  font-family: "Instrument Serif", serif;
+  font-weight: 400;
+  font-size: clamp(3rem, 11vw, 10rem);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
+.hero__title span { display: block; }
+.hero__title em { color: var(--accent); }
+.hero__cta {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin-top: 40px;
+  color: var(--bone);
+  text-decoration: none;
+  font-size: 16px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  width: fit-content;
+  transition: gap 0.4s var(--ease);
+}
+.hero__cta:hover { gap: 18px; }
+.hero__cta span { transition: transform 0.4s var(--ease); }
+.hero__cta:hover span { transform: translateY(4px); }
+
+.hero__marquee {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.hero__marquee-track {
+  display: inline-flex;
+  animation: marquee 22s linear infinite;
+}
+.hero__marquee-track span {
+  font-family: "Instrument Serif", serif;
+  font-size: 20px;
+  color: var(--muted);
+  padding-right: 10px;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ============================================
+   WORK
+   ============================================ */
+.work { padding: 140px 32px; }
+.work__head { margin-bottom: 64px; }
+.section-label {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.work__heading, .about__statement {
+  font-family: "Instrument Serif", serif;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 6vw, 5rem);
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+}
+.work__heading em, .about__statement em { color: var(--accent); }
+
+.work__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 48px 40px;
+}
+.card { cursor: pointer; }
+.card__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #1a1a17;
+  border-radius: 2px;
+}
+.card__media img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease);
+}
+.card:hover .card__media img { transform: scale(1.05); }
+.card__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.card__name {
+  font-family: "Instrument Serif", serif;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+}
+.card__tag { font-size: 13px; color: var(--muted); }
+.card__index { font-size: 13px; color: var(--muted); }
+
+/* Make first card full width for rhythm */
+.card:first-child { grid-column: 1 / -1; }
+.card:first-child .card__media { aspect-ratio: 21 / 9; }
+
+/* ============================================
+   ABOUT
+   ============================================ */
+.about { padding: 140px 32px; border-top: 1px solid var(--line); }
+.about__statement { margin: 24px 0 64px; max-width: 20ch; }
+.about__statement span { display: block; }
+.about__names {
+  display: flex; flex-wrap: wrap; gap: 12px 20px;
+}
+.about__names span {
+  font-size: 15px; color: var(--muted);
+  padding: 6px 16px; border: 1px solid var(--line); border-radius: 40px;
+  transition: color 0.3s, border-color 0.3s;
+}
+.about__names span:hover { color: var(--bone); border-color: var(--bone); }
+
+/* ============================================
+   CONTACT
+   ============================================ */
+.contact {
+  padding: 140px 32px 40px;
+  border-top: 1px solid var(--line);
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.contact__email {
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(2rem, 9vw, 7rem);
+  color: var(--bone);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  transition: color 0.4s var(--ease);
+  word-break: break-word;
+}
+.contact__email:hover { color: var(--accent); }
+.contact__socials { display: flex; gap: 28px; margin-top: 48px; }
+.contact__socials a {
+  color: var(--muted); text-decoration: none; font-size: 15px;
+  transition: color 0.3s;
+}
+.contact__socials a:hover { color: var(--bone); }
+.contact__footer {
+  display: flex; justify-content: space-between;
+  margin-top: auto; padding-top: 80px;
+  font-size: 13px; color: var(--muted);
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 760px) {
+  .nav { padding: 18px 20px; }
+  .nav__links { gap: 18px; }
+  .nav__sound { display: none; }
+  .hero, .work, .about, .contact { padding-left: 20px; padding-right: 20px; }
+  .work__grid { grid-template-columns: 1fr; gap: 40px; }
+  .card:first-child .card__media { aspect-ratio: 4 / 3; }
+}
+
+/* Respect users who prefer no motion */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+}
