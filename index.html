@@ -4,176 +4,71 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Seventeen — A Creative Agency</title>
-  <meta name="description" content="Seventeen is an independent creative agency making campaign, brand, motion and live-action work with intent." />
+  <meta name="description" content="Seventeen is an independent creative agency. Every block is a project — scroll to explore." />
 
-  <!-- Fonts: Archivo is a clean, sturdy grotesque close to the reference site's type. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
-<body>
+<body class="is-home">
 
-  <!-- ===== PAGE-LOAD INTRO =====
-       A full-screen panel that counts up, then wipes away to reveal
-       the hero. Skipped for visitors who prefer reduced motion. -->
-  <div class="intro" id="intro">
-    <span class="intro__logo">Seventeen<span>®</span></span>
-    <span class="intro__count" id="introCount">0</span>
-  </div>
+  <!-- Custom cursor (mouse devices only) -->
+  <div class="cursor" id="cursor"><div class="cursor__dot"></div></div>
 
-  <!-- ===== CUSTOM CURSOR =====
-       Only activates on devices with a real mouse (see the
-       (hover:hover) check in app.js and style.css). On touch
-       devices the browser's normal cursor is left alone. -->
-  <div class="cursor" id="cursor">
-    <div class="cursor__dot"></div>
-    <div class="cursor__label" id="cursorLabel">View</div>
-  </div>
-
-  <!-- ===== NAV =====
-       Starts transparent over the hero video (light text), then
-       turns solid with dark text once you scroll onto the page. -->
-  <header class="nav" id="nav">
-    <a href="#top" class="nav__logo">Seventeen<span>®</span></a>
-
-    <nav class="nav__links">
-      <a href="#work">Work</a>
-      <a href="#services">Services</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
-    </nav>
-
-    <div class="nav__right">
-      <button class="nav__showreel" id="openShowreel">
-        <span class="nav__showreel-dot"></span> Watch Showreel
-      </button>
-      <button class="nav__sound" id="soundToggle" aria-label="Toggle sound">
-        <span class="nav__sound-bars"><i></i><i></i><i></i><i></i></span>
-      </button>
+  <!-- ===== TOP BAR ===== -->
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="Seventeen — home">
+      <svg viewBox="0 0 44 26" width="40" height="24" aria-hidden="true">
+        <path d="M4 3 H20 L13 23 H4 Z" fill="currentColor"/>
+        <path d="M24 3 H40 L27 23 L24 13 L33 10 H24 Z" fill="currentColor"/>
+      </svg>
+    </a>
+    <div class="topbar__right">
+      <button class="asterisk" aria-label="Information">✳</button>
+      <a href="#" class="topnav">About</a>
+      <a href="#" class="topnav">Contact</a>
     </div>
   </header>
 
-  <!-- ===== HERO =====
-       Full-bleed showreel with a big statement over it. -->
-  <section class="hero" id="top">
-    <!-- Full-bleed hero background.
-         Right now it shows the still image (the "poster").
-         To use a real moving showreel, drop a file at
-         assets/showreel.mp4 and it will play automatically.
-         The Sound button in the nav unmutes THIS video. -->
-    <video
-      class="hero__bg" id="heroVideo"
-      autoplay muted loop playsinline
-      poster="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=2000&q=80">
-      <source src="assets/showreel.mp4" type="video/mp4" />
-    </video>
-    <div class="hero__overlay"></div>
+  <!-- ===== CATEGORY LIST (left) =====
+       Hovering a category lengthens the blocks in it. Built in app.js. -->
+  <nav class="cats" id="cats" aria-label="Filter by category"></nav>
 
-    <div class="hero__content">
-      <h1 class="hero__title">A creative<br /><em>agency</em></h1>
-      <div class="hero__meta">
-        <p data-reveal>Campaign, brand, motion &amp; live action —<br />built with intent, in-house, since 2017.</p>
-        <button class="hero__watch" id="openShowreel2" data-reveal>
-          <span class="hero__watch-icon">▶</span> Watch showreel
-        </button>
-      </div>
-    </div>
+  <!-- ===== EYE TOGGLE (right) =====
+       Switches every block between solid colour and product image. -->
+  <button class="eye" id="eyeToggle" aria-label="Reveal product images" aria-pressed="false">
+    <svg viewBox="0 0 44 24" width="44" height="24" aria-hidden="true">
+      <g class="eye__closed">
+        <path d="M4 13 Q22 24 40 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <g class="eye__opened">
+        <path d="M3 12 Q22 -1 41 12 Q22 25 3 12 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="22" cy="12" r="4.5" fill="currentColor"/>
+      </g>
+    </svg>
+  </button>
 
-    <div class="hero__scroll"><span>Scroll</span></div>
-  </section>
+  <!-- ===== THE BLOCK STREAM =====
+       One block per product, looped for infinite scroll. Built in app.js. -->
+  <main class="stream" id="stream">
+    <div class="stream__track" id="track"></div>
+  </main>
 
-  <!-- ===== SERVICES =====
-       Big list of disciplines. The list is generated in app.js
-       so the labels stay in one place. -->
-  <section class="services" id="services">
-    <p class="section-label" data-reveal>What we do</p>
-    <ul class="services__list" id="servicesList">
-      <!-- Rows are generated by app.js from SITE.categories -->
-    </ul>
-  </section>
-
-  <!-- ===== WORK ===== -->
-  <section class="work" id="work">
-    <div class="work__head">
-      <p class="section-label" data-reveal>Selected work</p>
-      <h2 class="work__heading">Recent projects</h2>
-    </div>
-
-    <div class="work__filters" id="workFilters" data-reveal>
-      <!-- Filter buttons are generated by app.js -->
-    </div>
-
-    <div class="work__grid" id="workGrid">
-      <!-- Project cards are generated by app.js from SITE.projects -->
-    </div>
-  </section>
-
-  <!-- ===== ABOUT ===== -->
-  <section class="about" id="about">
-    <p class="section-label" data-reveal>About</p>
-    <h2 class="about__statement">
-      We're a small, independent studio of directors, designers and
-      makers. We build brands, campaigns and films that behave like
-      <em>ideas</em> — not just assets.
-    </h2>
-    <div class="about__names" data-reveal>
-      <span>Alex</span><span>Amelia</span><span>Chris</span><span>Ella</span>
-      <span>Gabor</span><span>Jade</span><span>Mario</span><span>Serhat</span>
-    </div>
-  </section>
-
-  <!-- ===== CONTACT / FOOTER ===== -->
-  <section class="contact" id="contact">
-    <p class="section-label" data-reveal>Let's make something</p>
-    <a href="mailto:hello@seventeenagency.com" class="contact__email">
-      hello@seventeenagency.com
-    </a>
-
-    <div class="contact__cols" data-reveal>
-      <div>
-        <span class="contact__col-label">Follow</span>
-        <a href="#">Instagram</a>
-        <a href="#">LinkedIn</a>
-        <a href="#">Vimeo</a>
-      </div>
-      <div>
-        <span class="contact__col-label">Studio</span>
-        <p>London<br />United Kingdom</p>
-      </div>
-    </div>
-
-    <!-- Oversized brandmark, like the reference footer -->
-    <div class="contact__brand" aria-hidden="true">Seventeen</div>
-
-    <footer class="contact__footer">
-      <span>&copy; 2026 Seventeen</span>
-      <span>A creative agency</span>
-    </footer>
-  </section>
-
-  <!-- ===== SHOWREEL MODAL =====
-       Opens (with sound) when "Watch Showreel" is clicked.
-       Plays assets/showreel.mp4 — the same file as the hero. -->
-  <div class="showreel" id="showreel" aria-hidden="true">
-    <button class="showreel__close" id="closeShowreel" aria-label="Close showreel">&times;</button>
-    <div class="showreel__frame">
-      <video id="showreelVideo" controls playsinline
-        poster="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=2000&q=80">
-        <source src="assets/showreel.mp4" type="video/mp4" />
-      </video>
-    </div>
+  <!-- Title/tagline shown to the right of a hovered block -->
+  <div class="block-label" id="blockLabel" aria-hidden="true">
+    <span class="block-label__name" id="labelName"></span>
+    <span class="block-label__tag" id="labelTag"></span>
   </div>
 
-  <!-- ===== LIBRARIES (CDN — no install needed) =====
-       GSAP 3.13 for animation, ScrollTrigger for scroll-driven effects,
-       SplitText for line-by-line text reveals, Lenis for smooth scroll. -->
+  <!-- Corner marks -->
+  <span class="corner-mark" aria-hidden="true"></span>
+  <span class="credit">A Creative Agency</span>
+
+  <!-- Libraries: only GSAP is needed here (for the smooth cursor). -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.min.js"></script>
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

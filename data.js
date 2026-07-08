@@ -10,6 +10,8 @@
    Fields explained:
      slug        → short id used in the URL (project.html?id=SLUG).
                    Keep it lowercase with dashes, and unique.
+     color       → the block colour for this product on the homepage.
+                   Any CSS colour (hex like "#e8477a").
      name        → the project title shown everywhere
      client      → the client/brand name
      tag         → the short label under the title (free text)
@@ -38,6 +40,7 @@ window.SITE = {
   projects: [
     {
       slug: "viasat-kino",
+      color: "#e8477a",
       name: "Viasat — Kino",
       client: "Viasat",
       tag: "Brand · Motion",
@@ -57,6 +60,7 @@ window.SITE = {
     },
     {
       slug: "tissot-nba",
+      color: "#c0392b",
       name: "Tissot × NBA",
       client: "Tissot",
       tag: "Campaign · Live Action",
@@ -75,6 +79,7 @@ window.SITE = {
     },
     {
       slug: "michael-kors",
+      color: "#2e6fd6",
       name: "Michael Kors",
       client: "Michael Kors",
       tag: "Live Action",
@@ -93,6 +98,7 @@ window.SITE = {
     },
     {
       slug: "coca-cola-dreamworld",
+      color: "#e01b22",
       name: "Coca-Cola — Dreamworld",
       client: "Coca-Cola",
       tag: "Experience · Campaign",
@@ -111,6 +117,7 @@ window.SITE = {
     },
     {
       slug: "elemis",
+      color: "#4fd1c5",
       name: "Elemis",
       client: "Elemis",
       tag: "Design · Strategy",
@@ -129,6 +136,7 @@ window.SITE = {
     },
     {
       slug: "bbc-nordic",
+      color: "#6b4f3b",
       name: "BBC Nordic",
       client: "BBC",
       tag: "Branding · Motion",
@@ -147,6 +155,7 @@ window.SITE = {
     },
     {
       slug: "samsung-unfold",
+      color: "#c9b6f2",
       name: "Samsung — Unfold",
       client: "Samsung",
       tag: "Design · Experience",
@@ -165,6 +174,7 @@ window.SITE = {
     },
     {
       slug: "nike-air-motion",
+      color: "#a3e048",
       name: "Nike — Air Motion",
       client: "Nike",
       tag: "Motion · Campaign",

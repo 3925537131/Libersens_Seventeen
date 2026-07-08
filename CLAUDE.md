@@ -6,9 +6,11 @@ Project instructions for Claude Code. Read this before making changes.
 
 A portfolio site for a creative agency ("Seventeen" — placeholder name). It is a **static site**: plain HTML, CSS, and vanilla JavaScript. No framework, no build step, no bundler, no package.json. It is deployed on Vercel, which serves the files directly.
 
-The design **closely follows [seventeenagency.com](https://www.seventeenagency.com/)**: a light, minimal creative-agency aesthetic — warm off-white background, near-black text, one restrained blue accent, big Archivo (grotesque) type, smooth scroll, scroll-triggered reveals, a hover-video project grid, and a custom cursor.
+The design **closely follows [seventeenagency.com](https://www.seventeenagency.com/)** (which is a Webflow site; we re-create its look/feel by hand). Fonts are Archivo (grotesque), one restrained blue accent, custom cursor.
 
-It is **multi-page** in the lightest possible way: a homepage (`index.html`) plus ONE reusable project template (`project.html`) that renders any project from its URL — `project.html?id=SLUG`. There is no per-project HTML file.
+**The homepage (`index.html`) is the colour-block stream** — a white page with a single vertical column of solid-colour blocks, one per product, running down the centre. It scrolls as an **infinite loop** (a fixed set of products that repeats seamlessly). Interactions: hovering a block shows its title/tagline to the right and lengthens that block + its 2 neighbours; hovering a category (left list) lengthens the blocks in that category; an **eye toggle** (right) switches every block between solid colour and the product image (default = colour). Chrome: logo top-left, About/Contact top-right, "A Creative Agency" bottom-right.
+
+It is **multi-page** in the lightest possible way: the homepage plus ONE reusable project template (`project.html`) that renders any project from its URL — `project.html?id=SLUG` (each colour block links here). Project pages are a separate, light/editorial layout. There is no per-project HTML file.
 
 ## Owner context
 
@@ -19,25 +21,30 @@ It is **multi-page** in the lightest possible way: a homepage (`index.html`) plu
 ## File structure
 
 ```
-index.html    → homepage markup (nav, hero, services, work, about, footer)
+index.html    → homepage markup (chrome + the empty stream/category containers)
 project.html  → ONE reusable project detail template (filled in from the URL)
 style.css     → all styling; design tokens are CSS variables in :root at the top
 data.js       → the "CMS": window.SITE = { categories, projects[] }. Shared by both pages.
-app.js        → homepage interactions (services list, grid + filters, showreel modal, sound, cursor)
+app.js        → homepage: builds the block stream + category list, infinite-loop scroll,
+                block/category hover, eye (image) toggle, cursor
 project.js    → reads ?id=SLUG, finds the project in data.js, builds the detail page
 ```
 
-`data.js` is the single source of truth for content — both the homepage grid and every
-project page read from it. The optional `assets/` folder holds real media (see below).
+`data.js` is the single source of truth for content — both the homepage blocks and every
+project page read from it. Each product has a `color` (its block colour). The optional
+`assets/` folder holds real media (see below).
+
+Note: script/style tags in `index.html` carry a `?v=N` cache-buster (e.g. `data.js?v=2`).
+Bump the number when you change that file if a browser is serving a stale copy.
 
 ## Key conventions — respect these
 
 - **Design tokens live in `:root` in style.css.** Colours, easing, and border lines are variables (`--paper` background, `--ink` text, `--muted`, `--accent`, `--line`, `--paper-2`, `--ease`). Change colours by editing these variables, not by hardcoding hex values elsewhere.
-- **Projects are data, not markup.** Every project is one object in the `projects` array in `data.js`. The homepage grid AND each project page are generated from it. To add/edit/remove a project, edit that array — do NOT hand-write card or project HTML. Each project needs a unique `slug` (used in `project.html?id=SLUG`). This array is the site's mini CMS.
-- **Real media goes in `assets/`.** The hero + showreel default to a still image; dropping a file at `assets/showreel.mp4` makes them play video. Per-project hover clips work the same way — set a project's `video` field to e.g. `"assets/viasat.mp4"`. Missing media degrades gracefully to the still image.
-- **Reveal animations** work via the `data-reveal` attribute. Any element given `data-reveal` starts hidden and animates in on scroll (handled by GSAP in app.js). Add that attribute to new elements that should animate in.
-- **Libraries load from CDN** via `<script>` tags in index.html (GSAP, ScrollTrigger, Lenis). There is no npm install. If a new library is needed, add it as a CDN script tag.
-- **Smooth scroll is Lenis.** GSAP ScrollTrigger is synced to it in app.js — don't add a competing scroll library.
+- **Projects are data, not markup.** Every project is one object in the `projects` array in `data.js`. The homepage blocks AND each project page are generated from it. To add/edit/remove a project, edit that array — do NOT hand-write block or project HTML. Each project needs a unique `slug` (used in `project.html?id=SLUG`) and a `color` (its block colour). This array is the site's mini CMS.
+- **Real media goes in `assets/`.** Project images use the `poster` field (Unsplash placeholders for now). A project can also have a `video` (e.g. `"assets/viasat.mp4"`) used as its project-page cover; missing media degrades to the poster image.
+- **Reveal animations (project pages)** use the `data-reveal` attribute — any such element starts hidden and fades in on scroll (handled by GSAP in `project.js`). The homepage doesn't use this; its motion is the block hover/scroll logic in `app.js`.
+- **Libraries load from CDN** via `<script>` tags (no npm install). The homepage loads only GSAP; project pages load GSAP + ScrollTrigger + SplitText + Lenis. Add any new library as a CDN script tag.
+- **Smooth scroll differs per page.** Project pages use Lenis (synced to GSAP ScrollTrigger). The homepage has its own custom loop scroll — don't add Lenis there.
 - Keep it accessible: preserve the `prefers-reduced-motion` block in style.css, keep alt text on images, and maintain visible focus states.
 
 ## How deployment works
@@ -46,28 +53,25 @@ The repo is connected to Vercel. Pushing to the main branch triggers an automati
 
 ## Current status
 
-Rebuilt to closely follow seventeenagency.com (light theme). Complete:
-- Homepage: fixed nav that turns solid after the hero, full-bleed hero (still image + slow zoom; swappable for video), big "services" list, filterable hover-video project grid, about, oversized-brandmark footer.
-- **Custom cursor** (dot that grows / shows a label over links + cards).
-- **Project detail pages** via the single `project.html` template + `data.js` (title, cover, body, specs, gallery, "next project" link).
-- **Showreel modal** — "Watch Showreel" opens a fullscreen player (plays `assets/showreel.mp4` with sound).
-- **Sound toggle** in the nav genuinely mutes/unmutes the hero video (no longer a fake demo).
-- **Animation system** (re-creating seventeenagency.com's feel) — a page-load intro that counts up then wipes away; line-by-line text reveals on the big headings (GSAP 3.13 **SplitText**); image "curtain" reveals (clip-path unmask + scale) on every thumbnail, cover, and gallery image; a subtle scroll-velocity **skew** on the work grid; smooth inertia scroll (Lenis). Fully responsive, reduced-motion respected (intro + transforms are disabled for those users).
+**Homepage = the colour-block stream** (see "What this project is"). Complete + verified:
+- Vertical column of colour blocks (one per product), centred, right edge on a "spine" at ~52%.
+- **Infinite loop scroll** — `app.js` renders a few copies of the product run and eases a `target`/`current` offset each frame, wrapping by one run's height so it loops with no seam. Driven by wheel + touch + arrow/page keys (no Lenis on the homepage).
+- **Block hover** → title/tagline label to the right (name stacked above a highlighted tagline) + the block and its 2 DOM neighbours widen (`.is-hover` / `.is-near`).
+- **Category hover** (left list) → widens every block in that category (`.is-cat`) and marks the category active.
+- **Eye toggle** (right) → `.show-images` on the stream swaps every block from solid colour to its product image; the eye icon opens.
+- **Custom cursor** (dot that grows over links/blocks).
 
-Animation conventions (both `app.js` and `project.js`):
-- `[data-reveal]` = simple fade-up (small bits: labels, filters, names, meta).
-- Big headings get line reveals via helper functions (`revealLinesNow` / `revealLinesOnScroll`) — do NOT give these `data-reveal` (they animate transform, not opacity, so the base hidden state would trap them).
-- Images get curtain reveals via `revealMedia(...)`.
-- Everything is guarded behind `hasGSAP` / `hasSplit` / `reduceMotion` so a missing CDN or a reduced-motion visitor degrades gracefully to a static, fully-visible page.
-- Libraries (CDN, no install): GSAP 3.13 + ScrollTrigger + **SplitText**, and Lenis.
+Project pages (separate, light/editorial layout) still have their own **animation system**: line-by-line title reveals (GSAP 3.13 **SplitText**), image "curtain" reveals (clip-path + scale), fade-ups on `[data-reveal]`, smooth scroll (Lenis). All guarded behind `hasGSAP` / `hasSplit` / `reduceMotion`.
 
-Note: placeholder images are Unsplash and placeholder video is a local `assets/showreel.mp4` the owner adds. Swap these for real assets.
+Homepage sizing constant: `BLOCK_H` in `app.js` MUST match the `.block` height in `style.css` (the loop maths depends on it).
+
+Note: block images are Unsplash placeholders; per-project video + the showreel default to a local `assets/showreel.mp4` the owner adds. Swap these for real assets.
 
 ## Deferred features (the goal list — not yet built)
 
-1. **Real assets** — replace Unsplash placeholders with real project images, and add `assets/showreel.mp4` (+ optional per-project hover clips) so the hero/grid show real film.
-2. **Page / section transitions** — smoother GSAP transitions between the homepage and project pages (currently a normal page load).
-3. **Project page galleries** — richer layouts per project (full-bleed images, video blocks) if the owner wants case studies to feel more bespoke.
+1. **About + Contact pages** — the real site has these two extra pages (the homepage's top-right links currently point at `#`). Build them next.
+2. **Real assets** — replace Unsplash placeholders with real project images.
+3. **Project page polish** — richer per-project galleries / page transitions.
 
 When working on these, prefer solutions that keep the project a simple static site unless the owner explicitly agrees to introduce a framework or build step.
 
