@@ -1,5 +1,5 @@
 /* ============================================================
-   SEVENTEEN — project.js  (the reusable project detail page)
+   LIBERSENS — project.js  (the reusable project detail page)
    ------------------------------------------------------------
    Reads the project id from the URL (project.html?id=SLUG),
    finds that project in data.js, and builds the page from it.
@@ -23,7 +23,7 @@ if (!project) {
       <p class="project__summary">That project doesn't exist. <a href="index.html#work">Back to the work →</a></p>
     </div>`;
 } else {
-  document.title = `${project.name} — Seventeen`;
+  document.title = `${project.name} — Libersens`;
 
   /* The "next" project loops back to the first once you reach the end. */
   const next = SITE.projects[(index + 1) % SITE.projects.length];

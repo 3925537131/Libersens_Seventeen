@@ -1,5 +1,5 @@
 /* ============================================================
-   SEVENTEEN — app.js  (homepage: the colour-block stream)
+   LIBERSENS — app.js  (homepage: the colour-block stream)
    1. Build the category list (left)
    2. Build the looping block column
    3. Infinite scroll (wheel + touch, seamless loop)
@@ -184,14 +184,25 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && hasGSAP) 
   });
 }
 
-/* -------- 8. INTRO LOGO ANIMATION ------------------------
-   Plays the Seventeen wordmark (a Lottie file) once on load,
-   then fades the white overlay away. Fails safe: if Lottie
-   can't load, or the user prefers reduced motion, the overlay
-   is dismissed immediately so the site is never blocked. */
+/* -------- 8. INTRO ANIMATION -----------------------------
+   Animated "Libersens" wordmark on load. The "L" appears first
+   (centred), then the whole word slides into place as the rest
+   of the letters reveal one by one. It lingers, then the white
+   overlay fades away. Fails safe: reduced-motion users (or a
+   missing GSAP) get no animation and the overlay is dismissed
+   immediately, so the site is never blocked.
+
+   Timing knobs are grouped below — tweak these to taste. */
 (function intro() {
   const intro = document.getElementById("intro");
-  if (!intro) return;
+  const word = document.getElementById("introWord");
+  if (!intro || !word) return;
+
+  /* --- timing (seconds, except HOLD_MS which is milliseconds) --- */
+  const L_IN = 0.7;      /* how long the lone "L" takes to appear     */
+  const PAUSE = 0.5;     /* beat the "L" holds alone before the word  */
+  const WORD_IN = 0.8;   /* the slide + letter reveal of the rest     */
+  const HOLD_MS = 2000;  /* how long the finished logo lingers        */
 
   let dismissed = false;
   function dismiss() {
@@ -199,24 +210,55 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && hasGSAP) 
     dismissed = true;
     intro.classList.add("is-done");                 /* fade out (CSS) */
     intro.addEventListener("transitionend", () => intro.remove(), { once: true });
-    setTimeout(() => intro.remove(), 900);           /* fallback removal */
+    setTimeout(() => intro.remove(), 1200);         /* fallback removal */
   }
 
-  /* No animation for reduced-motion users, or if Lottie didn't load. */
-  if (reduceMotion || typeof lottie === "undefined") { dismiss(); return; }
+  /* Absolute safety net: whatever happens with the animation (e.g. the
+     tab is opened in the background, so the browser throttles GSAP and
+     its onComplete never fires), the overlay is guaranteed to clear so
+     the site is never trapped behind it. Sized to outlast the whole
+     intro (reveal + linger) plus a buffer. */
+  const totalMs = (L_IN + PAUSE + WORD_IN) * 1000 + HOLD_MS;
+  setTimeout(dismiss, totalMs + 2000);
 
-  const anim = lottie.loadAnimation({
-    container: document.getElementById("introLogo"),
-    renderer: "svg",
-    loop: false,
-    autoplay: true,
-    path: "assets/logo-intro.json",
+  /* Build the wordmark one letter at a time so each can be animated. */
+  const letters = "Libersens".split("").map((ch) => {
+    const s = document.createElement("span");
+    s.className = "intro__letter";
+    s.textContent = ch;
+    word.appendChild(s);
+    return s;
   });
 
-  /* When the wordmark finishes drawing, hold a beat, then fade. */
-  anim.addEventListener("complete", () => setTimeout(dismiss, 450));
-  /* If the JSON fails to load, don't trap the user behind the overlay. */
-  anim.addEventListener("data_failed", dismiss);
-  /* Absolute safety net in case neither event fires. */
-  setTimeout(dismiss, 3500);
+  /* No animation for reduced-motion users, or if GSAP didn't load:
+     the word is already visible, so just clear the overlay. */
+  if (reduceMotion || !hasGSAP) { dismiss(); return; }
+
+  const first = letters[0];        /* the "L"          */
+  const rest = letters.slice(1);   /* "ibersens"       */
+
+  /* Play the timeline once fonts are ready, so we measure the real
+     Archivo letter widths (a fallback timer covers older browsers). */
+  let started = false;
+  function play() {
+    if (started) return;
+    started = true;
+
+    /* Shift the word right so the lone "L" starts dead-centre, then
+       slide back to 0 as the rest of the letters come in. */
+    const offset = (word.scrollWidth - first.offsetWidth) / 2;
+    gsap.set(word, { x: offset });
+
+    const tl = gsap.timeline({ onComplete: () => setTimeout(dismiss, HOLD_MS) });
+    tl.from(first, { opacity: 0, scale: 0.5, y: 12, duration: L_IN, ease: "power3.out" });
+    tl.to(word, { x: 0, duration: WORD_IN, ease: "power3.out" }, `+=${PAUSE}`);
+    tl.from(rest, { opacity: 0, x: -16, duration: 0.55, stagger: 0.06, ease: "power3.out" }, "<");
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(play);
+    setTimeout(play, 500);   /* fallback if fonts.ready is slow/unsupported */
+  } else {
+    play();
+  }
 })();

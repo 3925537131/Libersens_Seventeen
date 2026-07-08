@@ -1,5 +1,5 @@
 /* ============================================================
-   SEVENTEEN — data.js  (this is your mini "CMS")
+   LIBERSENS — data.js  (this is your mini "CMS")
    ------------------------------------------------------------
    Every project on the site lives in ONE place: the array below.
    Both the homepage grid AND each project detail page read from

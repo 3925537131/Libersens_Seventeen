@@ -1,5 +1,5 @@
 /* ============================================================
-   SEVENTEEN — styles
+   LIBERSENS — styles
    Home = a white page with a scrolling column of colour blocks.
    Project pages = light, editorial case studies.
    Design tokens live in :root — change them here, not inline.
@@ -43,10 +43,16 @@ body.is-home { background: #fff; color: #111; height: 100vh; overflow: hidden; }
   opacity: 0;
   pointer-events: none;
 }
-.intro__logo {
-  width: min(62vw, 620px);       /* the wordmark is wide (940×160), scale to fit */
+.intro__word {
+  display: flex;                 /* letters sit in a row; each is animated in app.js */
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(52px, 11vw, 132px);
+  letter-spacing: -0.03em;
+  color: #111;
+  white-space: nowrap;
 }
-.intro__logo svg { display: block; width: 100%; height: auto; }
+.intro__letter { display: inline-block; will-change: transform, opacity; }
 
 /* --- top bar --- */
 .topbar {

@@ -3,23 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Seventeen — A Creative Agency</title>
-  <meta name="description" content="Seventeen is an independent creative agency. Every block is a project — scroll to explore." />
+  <title>Libersens — A Creative Agency</title>
+  <meta name="description" content="Libersens is an independent creative agency. Every block is a project — scroll to explore." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body class="is-home">
 
   <!-- ===== INTRO OVERLAY =====
-       Full-screen white curtain that plays the animated Seventeen
-       wordmark (a Lottie file) once on load, then fades away to
-       reveal the block stream. Built/controlled in app.js. -->
+       Full-screen white curtain that animates the Libersens wordmark
+       on load: the "L" appears first, then the rest of the letters
+       reveal, it lingers, then fades away. The letters are built and
+       animated in app.js (section 8). -->
   <div class="intro" id="intro" aria-hidden="true">
-    <div class="intro__logo" id="introLogo"></div>
+    <div class="intro__word" id="introWord" aria-label="Libersens"></div>
   </div>
 
   <!-- Custom cursor (mouse devices only) -->
@@ -27,7 +28,7 @@
 
   <!-- ===== TOP BAR ===== -->
   <header class="topbar">
-    <a class="brand" href="index.html" aria-label="Seventeen — home">
+    <a class="brand" href="index.html" aria-label="Libersens — home">
       <svg viewBox="0 0 44 26" width="40" height="24" aria-hidden="true">
         <path d="M4 3 H20 L13 23 H4 Z" fill="currentColor"/>
         <path d="M24 3 H40 L27 23 L24 13 L33 10 H24 Z" fill="currentColor"/>
@@ -74,10 +75,9 @@
   <span class="corner-mark" aria-hidden="true"></span>
   <span class="credit">A Creative Agency</span>
 
-  <!-- Libraries: GSAP (smooth cursor) + Lottie (the intro logo animation). -->
+  <!-- Libraries: only GSAP is needed here (smooth cursor + intro animation). -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
   <script src="data.js?v=2"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
