@@ -184,13 +184,88 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && hasGSAP) 
   });
 }
 
-/* -------- 8. INTRO ANIMATION -----------------------------
+/* -------- 8. PAGE TRANSITIONS ----------------------------
+   Two matching cascades so navigation never "hard cuts":
+   - LEAVE: clicking a block sweeps every block to the left
+     (staggered, top-to-bottom) and fades them out, THEN the
+     project page loads — no blank white wait.
+   - ENTER: when the homepage appears (first load after the
+     intro, or when the user navigates BACK to it), the blocks
+     rush in from the left in the same staggered way.
+   Both fail safe: with no GSAP / reduced motion they no-op and
+   navigation happens immediately. */
+
+/* The left edge each block should fly to / from (screen-left). */
+const flyLeftX = (i, el) => -(el.getBoundingClientRect().left + el.offsetWidth);
+
+let entered = false;
+function enterCascade() {
+  if (entered) return;                 /* only the first reveal cascades */
+  entered = true;
+  if (!hasGSAP || reduceMotion) return;
+  const blocks = Array.from(track.querySelectorAll(".block"));
+  if (!blocks.length) return;
+  gsap.from(blocks, {
+    x: flyLeftX, opacity: 0,
+    duration: 0.6, ease: "power3.out", stagger: 0.02,
+  });
+}
+
+let leaving = false;
+function leaveTo(href) {
+  if (leaving) return;                 /* ignore double-clicks mid-transition */
+  leaving = true;
+  clearBlockHover();
+  const blocks = Array.from(track.querySelectorAll(".block"));
+  if (!hasGSAP || reduceMotion || !blocks.length) { window.location.href = href; return; }
+  gsap.to(blocks, {
+    x: (i, el) => -el.getBoundingClientRect().left,   /* left edge → screen-left */
+    opacity: 0,
+    duration: 0.5, ease: "power2.inOut", stagger: 0.02,
+    onComplete: () => { window.location.href = href; },
+  });
+  /* Safety net: navigate even if the animation stalls (e.g. throttled tab). */
+  setTimeout(() => { window.location.href = href; }, 1400);
+}
+
+/* Intercept block clicks so we can animate out before navigating.
+   Modifier-clicks / non-left buttons fall through so "open in new
+   tab" and the like keep working. */
+track.addEventListener("click", (e) => {
+  const a = e.target.closest(".block");
+  if (!a) return;
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  e.preventDefault();
+  leaveTo(a.getAttribute("href"));
+});
+
+/* Back/forward cache: when the browser restores this page from its
+   history cache, our JS does NOT re-run — so the DOM is restored exactly
+   as we left it, i.e. blocks still faded/shifted from the leave cascade.
+   Reset them and replay the enter cascade so the homepage comes back to
+   life instead of showing a blank column. */
+window.addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;                 /* only bfcache restores */
+  leaving = false;
+  const blocks = Array.from(track.querySelectorAll(".block"));
+  if (hasGSAP && !reduceMotion) {
+    gsap.set(blocks, { clearProps: "all" }); /* wipe leftover transform/opacity */
+    entered = false;
+    enterCascade();
+  } else {
+    blocks.forEach((b) => { b.style.opacity = ""; b.style.transform = ""; });
+  }
+});
+
+/* -------- 9. INTRO ANIMATION -----------------------------
    Animated "Libersens" wordmark on load. The "L" appears first
    (centred), then the whole word slides into place as the rest
    of the letters reveal one by one. It lingers, then the white
-   overlay fades away. Fails safe: reduced-motion users (or a
-   missing GSAP) get no animation and the overlay is dismissed
-   immediately, so the site is never blocked.
+   overlay fades away while the blocks cascade in. Fails safe:
+   reduced-motion users (or a missing GSAP) get no animation and
+   the overlay is dismissed immediately, so the site is never
+   blocked. When the user arrives via the BACK button we skip the
+   logo entirely and go straight to the block cascade.
 
    Timing knobs are grouped below — tweak these to taste. */
 (function intro() {
@@ -209,9 +284,15 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && hasGSAP) 
     if (dismissed) return;
     dismissed = true;
     intro.classList.add("is-done");                 /* fade out (CSS) */
+    enterCascade();                                 /* blocks rush in as it fades */
     intro.addEventListener("transitionend", () => intro.remove(), { once: true });
     setTimeout(() => intro.remove(), 1200);         /* fallback removal */
   }
+
+  /* Arrived via the BACK button? Skip the logo — just clear the overlay
+     instantly and let the blocks cascade in. */
+  const cameBack = (performance.getEntriesByType("navigation")[0] || {}).type === "back_forward";
+  if (cameBack) { dismissed = true; intro.remove(); enterCascade(); return; }
 
   /* Absolute safety net: whatever happens with the animation (e.g. the
      tab is opened in the background, so the browser throttles GSAP and

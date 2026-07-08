@@ -64,6 +64,14 @@ body.is-home { background: #fff; color: #111; height: 100vh; overflow: hidden; }
   color: #111; display: inline-flex; text-decoration: none;
   font-weight: 700; font-size: 20px; letter-spacing: -0.03em;
 }
+/* The logo shows just "L"; the rest of the word reveals on hover/focus. */
+.brand__rest {
+  display: inline-block; overflow: hidden; white-space: nowrap;
+  max-width: 0; opacity: 0;
+  transition: max-width 0.5s var(--ease), opacity 0.35s var(--ease);
+}
+.brand:hover .brand__rest,
+.brand:focus-visible .brand__rest { max-width: 200px; opacity: 1; }
 .topbar__right { display: flex; align-items: center; gap: 10px; }
 .asterisk {
   width: 27px; height: 27px; border: none; border-radius: 4px;
