@@ -183,3 +183,40 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && hasGSAP) 
     }
   });
 }
+
+/* -------- 8. INTRO LOGO ANIMATION ------------------------
+   Plays the Seventeen wordmark (a Lottie file) once on load,
+   then fades the white overlay away. Fails safe: if Lottie
+   can't load, or the user prefers reduced motion, the overlay
+   is dismissed immediately so the site is never blocked. */
+(function intro() {
+  const intro = document.getElementById("intro");
+  if (!intro) return;
+
+  let dismissed = false;
+  function dismiss() {
+    if (dismissed) return;
+    dismissed = true;
+    intro.classList.add("is-done");                 /* fade out (CSS) */
+    intro.addEventListener("transitionend", () => intro.remove(), { once: true });
+    setTimeout(() => intro.remove(), 900);           /* fallback removal */
+  }
+
+  /* No animation for reduced-motion users, or if Lottie didn't load. */
+  if (reduceMotion || typeof lottie === "undefined") { dismiss(); return; }
+
+  const anim = lottie.loadAnimation({
+    container: document.getElementById("introLogo"),
+    renderer: "svg",
+    loop: false,
+    autoplay: true,
+    path: "assets/logo-intro.json",
+  });
+
+  /* When the wordmark finishes drawing, hold a beat, then fade. */
+  anim.addEventListener("complete", () => setTimeout(dismiss, 450));
+  /* If the JSON fails to load, don't trap the user behind the overlay. */
+  anim.addEventListener("data_failed", dismiss);
+  /* Absolute safety net in case neither event fires. */
+  setTimeout(dismiss, 3500);
+})();
