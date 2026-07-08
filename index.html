@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Odd — A Creative Studio</title>
-  <meta name="description" content="An independent creative studio building work with intent." />
+  <title>Seventeen — A Creative Agency</title>
+  <meta name="description" content="Seventeen is an independent creative agency making campaign, brand, motion and live-action work with intent." />
 
-  <!-- Fonts -->
+  <!-- Fonts: Archivo is a clean, sturdy grotesque close to the reference site's type. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -18,83 +18,97 @@
   <!-- ===== CUSTOM CURSOR =====
        Only activates on devices with a real mouse (see the
        (hover:hover) check in app.js and style.css). On touch
-       devices the browser's normal cursor/tap behaviour is left alone. -->
+       devices the browser's normal cursor is left alone. -->
   <div class="cursor" id="cursor">
-    <div class="cursor__ring"></div>
-    <div class="cursor__preview">
-      <img id="cursorPreviewImg" src="" alt="" />
-    </div>
+    <div class="cursor__dot"></div>
+    <div class="cursor__label" id="cursorLabel">View</div>
   </div>
 
-  <!-- ===== NAV ===== -->
-  <header class="nav">
-    <a href="#top" class="nav__logo">Odd<span>*</span></a>
+  <!-- ===== NAV =====
+       Starts transparent over the hero video (light text), then
+       turns solid with dark text once you scroll onto the page. -->
+  <header class="nav" id="nav">
+    <a href="#top" class="nav__logo">Seventeen<span>®</span></a>
+
     <nav class="nav__links">
       <a href="#work">Work</a>
+      <a href="#services">Services</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </nav>
-    <button class="nav__sound" id="soundToggle" aria-label="Toggle sound">
-      <span class="nav__sound-bars"><i></i><i></i><i></i><i></i></span>
-      Sound
-    </button>
+
+    <div class="nav__right">
+      <button class="nav__showreel" id="openShowreel">
+        <span class="nav__showreel-dot"></span> Watch Showreel
+      </button>
+      <button class="nav__sound" id="soundToggle" aria-label="Toggle sound">
+        <span class="nav__sound-bars"><i></i><i></i><i></i><i></i></span>
+      </button>
+    </div>
   </header>
 
-  <!-- ===== HERO ===== -->
+  <!-- ===== HERO =====
+       Full-bleed showreel with a big statement over it. -->
   <section class="hero" id="top">
-    <div class="hero__video">
-      <!-- Vimeo background video. Swap the src ID for your own video. -->
-      <iframe
-        src="https://player.vimeo.com/video/1084537713?background=1&autoplay=1&loop=1&muted=1"
-        frameborder="0"
-        allow="autoplay; fullscreen"
-        title="Showreel"></iframe>
-    </div>
+    <!-- Full-bleed hero background.
+         Right now it shows the still image (the "poster").
+         To use a real moving showreel, drop a file at
+         assets/showreel.mp4 and it will play automatically.
+         The Sound button in the nav unmutes THIS video. -->
+    <video
+      class="hero__bg" id="heroVideo"
+      autoplay muted loop playsinline
+      poster="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=2000&q=80">
+      <source src="assets/showreel.mp4" type="video/mp4" />
+    </video>
     <div class="hero__overlay"></div>
+
     <div class="hero__content">
-      <p class="hero__eyebrow" data-reveal>An independent creative studio</p>
-      <h1 class="hero__title">
-        <span data-reveal>We make</span>
-        <span data-reveal><em>odd</em> things</span>
-        <span data-reveal>on purpose.</span>
-      </h1>
-      <a href="#work" class="hero__cta" data-reveal>
-        View the work <span>&#8595;</span>
-      </a>
-    </div>
-    <div class="hero__marquee">
-      <div class="hero__marquee-track">
-        <span>Brand&nbsp;•&nbsp;Motion&nbsp;•&nbsp;Campaign&nbsp;•&nbsp;Strategy&nbsp;•&nbsp;Design&nbsp;•&nbsp;Experience&nbsp;•&nbsp;</span>
-        <span>Brand&nbsp;•&nbsp;Motion&nbsp;•&nbsp;Campaign&nbsp;•&nbsp;Strategy&nbsp;•&nbsp;Design&nbsp;•&nbsp;Experience&nbsp;•&nbsp;</span>
+      <h1 class="hero__title" data-reveal>A creative<br /><em>agency</em></h1>
+      <div class="hero__meta">
+        <p data-reveal>Campaign, brand, motion &amp; live action —<br />built with intent, in-house, since 2017.</p>
+        <button class="hero__watch" id="openShowreel2" data-reveal>
+          <span class="hero__watch-icon">▶</span> Watch showreel
+        </button>
       </div>
     </div>
+
+    <div class="hero__scroll"><span>Scroll</span></div>
+  </section>
+
+  <!-- ===== SERVICES =====
+       Big list of disciplines. The list is generated in app.js
+       so the labels stay in one place. -->
+  <section class="services" id="services">
+    <p class="section-label" data-reveal>What we do</p>
+    <ul class="services__list" id="servicesList" data-reveal>
+      <!-- Rows are generated by app.js from SITE.categories -->
+    </ul>
   </section>
 
   <!-- ===== WORK ===== -->
   <section class="work" id="work">
     <div class="work__head">
       <p class="section-label" data-reveal>Selected work</p>
-      <h2 class="work__heading" data-reveal>Things we've<br /><em>put into the world.</em></h2>
+      <h2 class="work__heading" data-reveal>Recent projects</h2>
     </div>
 
     <div class="work__filters" id="workFilters" data-reveal>
-      <!-- Filter buttons are generated by app.js from the CATEGORIES list. -->
+      <!-- Filter buttons are generated by app.js -->
     </div>
 
     <div class="work__grid" id="workGrid">
-      <!-- Project cards are generated by app.js from the data array. -->
+      <!-- Project cards are generated by app.js from SITE.projects -->
     </div>
   </section>
 
   <!-- ===== ABOUT ===== -->
   <section class="about" id="about">
     <p class="section-label" data-reveal>About</p>
-    <h2 class="about__statement">
-      <span data-reveal>A small collective of</span>
-      <span data-reveal>designers, makers and</span>
-      <span data-reveal>quiet troublemakers —</span>
-      <span data-reveal>bringing new angles,</span>
-      <span data-reveal><em>underpinned with meaning.</em></span>
+    <h2 class="about__statement" data-reveal>
+      We're a small, independent studio of directors, designers and
+      makers. We build brands, campaigns and films that behave like
+      <em>ideas</em> — not just assets.
     </h2>
     <div class="about__names" data-reveal>
       <span>Alex</span><span>Amelia</span><span>Chris</span><span>Ella</span>
@@ -102,27 +116,53 @@
     </div>
   </section>
 
-  <!-- ===== CONTACT ===== -->
+  <!-- ===== CONTACT / FOOTER ===== -->
   <section class="contact" id="contact">
-    <p class="section-label" data-reveal>Let's talk</p>
-    <a href="mailto:hello@oddstudio.com" class="contact__email" data-reveal>
-      hello@oddstudio.com
+    <p class="section-label" data-reveal>Let's make something</p>
+    <a href="mailto:hello@seventeenagency.com" class="contact__email" data-reveal>
+      hello@seventeenagency.com
     </a>
-    <div class="contact__socials" data-reveal>
-      <a href="#">Instagram</a>
-      <a href="#">LinkedIn</a>
-      <a href="#">Behance</a>
+
+    <div class="contact__cols" data-reveal>
+      <div>
+        <span class="contact__col-label">Follow</span>
+        <a href="#">Instagram</a>
+        <a href="#">LinkedIn</a>
+        <a href="#">Vimeo</a>
+      </div>
+      <div>
+        <span class="contact__col-label">Studio</span>
+        <p>London<br />United Kingdom</p>
+      </div>
     </div>
+
+    <!-- Oversized brandmark, like the reference footer -->
+    <div class="contact__brand" aria-hidden="true">Seventeen</div>
+
     <footer class="contact__footer">
-      <span>&copy; 2026 Odd Studio</span>
-      <span>Built independently</span>
+      <span>&copy; 2026 Seventeen</span>
+      <span>A creative agency</span>
     </footer>
   </section>
+
+  <!-- ===== SHOWREEL MODAL =====
+       Opens (with sound) when "Watch Showreel" is clicked.
+       Plays assets/showreel.mp4 — the same file as the hero. -->
+  <div class="showreel" id="showreel" aria-hidden="true">
+    <button class="showreel__close" id="closeShowreel" aria-label="Close showreel">&times;</button>
+    <div class="showreel__frame">
+      <video id="showreelVideo" controls playsinline
+        poster="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=2000&q=80">
+        <source src="assets/showreel.mp4" type="video/mp4" />
+      </video>
+    </div>
+  </div>
 
   <!-- ===== LIBRARIES (CDN — no install needed) ===== -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.min.js"></script>
+  <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
