@@ -202,7 +202,7 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && hasGSAP) 
   const L_IN = 0.7;      /* how long the lone "L" takes to appear     */
   const PAUSE = 0.5;     /* beat the "L" holds alone before the word  */
   const WORD_IN = 0.8;   /* the slide + letter reveal of the rest     */
-  const HOLD_MS = 2000;  /* how long the finished logo lingers        */
+  const HOLD_MS = 1100;  /* how long the finished logo lingers (~4s total intro) */
 
   let dismissed = false;
   function dismiss() {
