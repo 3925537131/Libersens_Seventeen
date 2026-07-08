@@ -199,10 +199,10 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && hasGSAP) 
   if (!intro || !word) return;
 
   /* --- timing (seconds, except HOLD_MS which is milliseconds) --- */
-  const L_IN = 0.7;      /* how long the lone "L" takes to appear     */
-  const PAUSE = 0.5;     /* beat the "L" holds alone before the word  */
-  const WORD_IN = 0.8;   /* the slide + letter reveal of the rest     */
-  const HOLD_MS = 1100;  /* how long the finished logo lingers (~4s total intro) */
+  const L_IN = 0.55;     /* how long the lone "L" takes to appear     */
+  const PAUSE = 0.3;     /* beat the "L" holds alone before the word  */
+  const WORD_IN = 0.6;   /* the slide + letter reveal of the rest     */
+  const HOLD_MS = 650;   /* how long the finished logo lingers (~3s total intro) */
 
   let dismissed = false;
   function dismiss() {
@@ -252,7 +252,7 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && hasGSAP) 
     const tl = gsap.timeline({ onComplete: () => setTimeout(dismiss, HOLD_MS) });
     tl.from(first, { opacity: 0, scale: 0.5, y: 12, duration: L_IN, ease: "power3.out" });
     tl.to(word, { x: 0, duration: WORD_IN, ease: "power3.out" }, `+=${PAUSE}`);
-    tl.from(rest, { opacity: 0, x: -16, duration: 0.55, stagger: 0.06, ease: "power3.out" }, "<");
+    tl.from(rest, { opacity: 0, x: -16, duration: 0.45, stagger: 0.05, ease: "power3.out" }, "<");
   }
 
   if (document.fonts && document.fonts.ready) {
