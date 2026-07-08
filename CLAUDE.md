@@ -52,7 +52,14 @@ Rebuilt to closely follow seventeenagency.com (light theme). Complete:
 - **Project detail pages** via the single `project.html` template + `data.js` (title, cover, body, specs, gallery, "next project" link).
 - **Showreel modal** — "Watch Showreel" opens a fullscreen player (plays `assets/showreel.mp4` with sound).
 - **Sound toggle** in the nav genuinely mutes/unmutes the hero video (no longer a fake demo).
-- Smooth scroll (Lenis) + scroll reveals (GSAP), fully responsive, reduced-motion respected.
+- **Animation system** (re-creating seventeenagency.com's feel) — a page-load intro that counts up then wipes away; line-by-line text reveals on the big headings (GSAP 3.13 **SplitText**); image "curtain" reveals (clip-path unmask + scale) on every thumbnail, cover, and gallery image; a subtle scroll-velocity **skew** on the work grid; smooth inertia scroll (Lenis). Fully responsive, reduced-motion respected (intro + transforms are disabled for those users).
+
+Animation conventions (both `app.js` and `project.js`):
+- `[data-reveal]` = simple fade-up (small bits: labels, filters, names, meta).
+- Big headings get line reveals via helper functions (`revealLinesNow` / `revealLinesOnScroll`) — do NOT give these `data-reveal` (they animate transform, not opacity, so the base hidden state would trap them).
+- Images get curtain reveals via `revealMedia(...)`.
+- Everything is guarded behind `hasGSAP` / `hasSplit` / `reduceMotion` so a missing CDN or a reduced-motion visitor degrades gracefully to a static, fully-visible page.
+- Libraries (CDN, no install): GSAP 3.13 + ScrollTrigger + **SplitText**, and Lenis.
 
 Note: placeholder images are Unsplash and placeholder video is a local `assets/showreel.mp4` the owner adds. Swap these for real assets.
 

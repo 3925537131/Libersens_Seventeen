@@ -41,11 +41,11 @@ if (!project) {
   root.innerHTML = `
     <section class="project__hero">
       <p class="project__eyebrow" data-reveal>${project.client} — ${project.year}</p>
-      <h1 class="project__title" data-reveal>${project.name}</h1>
+      <h1 class="project__title">${project.name}</h1>
       <p class="project__summary" data-reveal>${project.summary}</p>
     </section>
 
-    <div class="project__cover" data-reveal>${cover}</div>
+    <div class="project__cover">${cover}</div>
 
     <section class="project__info">
       <div class="project__body" data-reveal>
@@ -58,7 +58,7 @@ if (!project) {
       </dl>
     </section>
 
-    ${gallery ? `<section class="project__gallery" data-reveal>${gallery}</section>` : ""}
+    ${gallery ? `<section class="project__gallery">${gallery}</section>` : ""}
 
     <a class="project__next" href="project.html?id=${next.slug}" data-cursor-label="Next project">
       <span>
@@ -79,19 +79,76 @@ if (lenis) {
   requestAnimationFrame(raf);
 }
 
-/* -------- Scroll reveals (GSAP) --------------------------- */
-if (window.gsap) {
+/* -------- Animations (same toolkit as the homepage) ------- */
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hasGSAP = typeof gsap !== "undefined";
+const hasSplit = hasGSAP && typeof SplitText !== "undefined";
+
+if (hasGSAP && !reduceMotion) {
   gsap.registerPlugin(ScrollTrigger);
+  if (hasSplit) gsap.registerPlugin(SplitText);
   if (lenis) lenis.on("scroll", ScrollTrigger.update);
 
-  /* Top-of-page elements animate in immediately; the rest on scroll. */
-  gsap.to(".project__hero [data-reveal], .project__cover[data-reveal]", {
-    opacity: 1, y: 0, duration: 1, ease: "power3.out", stagger: 0.1, delay: 0.1,
+  /* Title reveals line by line on load; eyebrow + summary fade up. */
+  revealLinesNow(document.querySelector(".project__title"), 0.15);
+  gsap.utils.toArray(".project__hero [data-reveal]").forEach((el, i) => {
+    gsap.to(el, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", delay: 0.15 + i * 0.15 });
   });
-  gsap.utils.toArray(".project__info [data-reveal], .project__gallery[data-reveal]").forEach((el) => {
-    gsap.to(el, {
-      opacity: 1, y: 0, duration: 1, ease: "power3.out",
-      scrollTrigger: { trigger: el, start: "top 90%" },
+
+  /* Cover + gallery images curtain-reveal. */
+  revealMedia(document.querySelectorAll(".project__cover, .project__gallery img"));
+
+  /* Body copy + specs fade up on scroll. */
+  gsap.utils.toArray(".project__info [data-reveal]").forEach((el) => {
+    gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: "power3.out",
+      scrollTrigger: { trigger: el, start: "top 88%" } });
+  });
+
+  /* Next-project title reveals line by line. */
+  revealLinesOnScroll(document.querySelector(".project__next-name"));
+}
+
+/* Line reveal now (on load) — falls back to a fade if SplitText is missing. */
+function revealLinesNow(el, delay = 0) {
+  if (!el || !hasGSAP) return null;
+  if (!hasSplit) {
+    gsap.set(el, { opacity: 0, y: 28 });
+    return gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: "power3.out", delay });
+  }
+  const split = SplitText.create(el, { type: "lines", mask: "lines", linesClass: "split-line" });
+  return gsap.from(split.lines, { yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.12, delay });
+}
+
+/* Line reveal on scroll. */
+function revealLinesOnScroll(el) {
+  if (!el || !hasGSAP) return;
+  if (!hasSplit) {
+    gsap.set(el, { opacity: 0, y: 28 });
+    gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: "power3.out",
+      scrollTrigger: { trigger: el, start: "top 88%" } });
+    return;
+  }
+  SplitText.create(el, {
+    type: "lines", mask: "lines", linesClass: "split-line", autoSplit: true,
+    onSplit(self) {
+      return gsap.from(self.lines, { yPercent: 110, duration: 1, ease: "power4.out", stagger: 0.12,
+        scrollTrigger: { trigger: el, start: "top 85%" } });
+    },
+  });
+}
+
+/* Curtain-reveal images: unmask upward while the picture scales down. */
+function revealMedia(list) {
+  list.forEach((el) => {
+    const inner = el.querySelector("img, video") || el;
+    gsap.set(el, { clipPath: "inset(0 0 100% 0)" });
+    gsap.set(inner, { scale: 1.2 });
+    ScrollTrigger.create({
+      trigger: el, start: "top 88%", once: true,
+      onEnter() {
+        gsap.to(el, { clipPath: "inset(0% 0 0% 0)", duration: 1.1, ease: "power4.out" });
+        gsap.to(inner, { scale: 1, duration: 1.3, ease: "power4.out" });
+      },
     });
   });
 }

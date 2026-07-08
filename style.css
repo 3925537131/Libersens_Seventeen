@@ -376,6 +376,32 @@ img { display: block; }
 }
 
 /* ============================================================
+   PAGE-LOAD INTRO
+   ============================================================ */
+.intro {
+  position: fixed; inset: 0; z-index: 500;
+  background: var(--ink);
+  color: var(--paper);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.intro__logo {
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 600; letter-spacing: -0.02em;
+}
+.intro__logo span { color: var(--accent); }
+.intro__count {
+  position: absolute; right: 32px; bottom: 28px;
+  font-size: 14px; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* Stop the page scrolling while the intro is on screen */
+body.intro-lock { height: 100vh; overflow: hidden; }
+
+/* SplitText wraps each line in a mask; keep any stray overflow clipped. */
+.split-line { overflow: hidden; }
+
+/* ============================================================
    PROJECT DETAIL PAGE
    ============================================================ */
 .is-project { background: var(--paper); }
@@ -491,4 +517,10 @@ img { display: block; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
   [data-reveal] { opacity: 1 !important; transform: none !important; }
+  /* Never trap content behind the intro or a mid-reveal transform */
+  .intro { display: none !important; }
+  body.intro-lock { height: auto; overflow: visible; }
+  .hero__title, .work__heading, .about__statement,
+  .contact__email, .services__row,
+  .project__title, .project__cover, .card__media { opacity: 1 !important; clip-path: none !important; }
 }

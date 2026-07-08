@@ -3,14 +3,26 @@
    1. Build the services list
    2. Build the filter bar + project grid
    3. Nav: turn solid after the hero
-   4. Smooth scroll (Lenis) + scroll reveals (GSAP)
-   5. Showreel modal
-   6. Sound toggle
-   7. Custom cursor
+   4. Smooth scroll (Lenis)
+   5. Animations (intro, line reveals, image reveals, skew)
+   6. Showreel modal
+   7. Sound toggle
+   8. Custom cursor
    Project data comes from data.js (window.SITE).
    ============================================================ */
 
 const SITE = window.SITE;
+
+/* Visitors who prefer reduced motion get a still, instant page. */
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Register GSAP plugins once (guarding for CDN hiccups). */
+const hasGSAP = typeof gsap !== "undefined";
+const hasSplit = hasGSAP && typeof SplitText !== "undefined";
+if (hasGSAP) {
+  gsap.registerPlugin(ScrollTrigger);
+  if (hasSplit) gsap.registerPlugin(SplitText);
+}
 
 /* -------- 1. SERVICES LIST -------------------------------- */
 const servicesList = document.getElementById("servicesList");
@@ -25,7 +37,6 @@ SITE.categories.forEach((name, i) => {
 const grid = document.getElementById("workGrid");
 const filterBar = document.getElementById("workFilters");
 
-/* "All" first, then every category from the data file */
 ["All", ...SITE.categories].forEach((cat) => {
   const btn = document.createElement("button");
   btn.className = "filter" + (cat === "All" ? " is-active" : "");
@@ -34,6 +45,7 @@ const filterBar = document.getElementById("workFilters");
   filterBar.appendChild(btn);
 });
 
+/* Builds the cards. Animation is handled separately (see section 5). */
 function renderGrid(activeCategory) {
   grid.innerHTML = "";
   const visible = SITE.projects.filter(
@@ -41,14 +53,11 @@ function renderGrid(activeCategory) {
   );
 
   visible.forEach((p) => {
-    /* Each card is a link to the shared project template, carrying
-       the project's slug in the URL: project.html?id=slug */
     const card = document.createElement("a");
     card.className = "card" + (p.featured ? " card--featured" : "");
     card.href = `project.html?id=${p.slug}`;
     card.dataset.cursorLabel = "View project";
 
-    /* The hover video is optional — only add the <video> if we have one */
     const videoTag = p.video
       ? `<video src="${p.video}" muted loop playsinline preload="none"></video>`
       : "";
@@ -71,15 +80,9 @@ function renderGrid(activeCategory) {
   grid.querySelectorAll(".card").forEach((card) => {
     const vid = card.querySelector("video");
     if (!vid) return;
-    card.addEventListener("mouseenter", () => { vid.play().catch(() => {}); });
+    card.addEventListener("mouseenter", () => vid.play().catch(() => {}));
     card.addEventListener("mouseleave", () => { vid.pause(); vid.currentTime = 0; });
   });
-
-  if (window.gsap) {
-    gsap.from(grid.children, {
-      opacity: 0, y: 18, duration: 0.5, ease: "power3.out", stagger: 0.06,
-    });
-  }
 }
 
 renderGrid("All");
@@ -90,13 +93,16 @@ filterBar.addEventListener("click", (e) => {
   filterBar.querySelectorAll(".filter").forEach((f) => f.classList.remove("is-active"));
   btn.classList.add("is-active");
   renderGrid(btn.dataset.filter);
+  /* Quick fade-in for the filtered set (curtain reveal is for first load) */
+  if (hasGSAP && !reduceMotion) {
+    gsap.from(grid.children, { opacity: 0, y: 16, duration: 0.5, ease: "power3.out", stagger: 0.05 });
+  }
 });
 
 /* -------- 3. NAV: solid after the hero -------------------- */
 const nav = document.getElementById("nav");
 const hero = document.getElementById("top");
 if (nav && hero && "IntersectionObserver" in window) {
-  /* When the hero scrolls mostly out of view, switch the nav to solid */
   const navObserver = new IntersectionObserver(
     ([entry]) => nav.classList.toggle("is-solid", !entry.isIntersecting),
     { rootMargin: "-70% 0px 0px 0px" }
@@ -104,9 +110,7 @@ if (nav && hero && "IntersectionObserver" in window) {
   navObserver.observe(hero);
 }
 
-/* -------- 4. SMOOTH SCROLL + REVEALS ---------------------- */
-/* Lenis loads from a CDN. If it's ever unreachable, fall back to
-   normal browser scrolling instead of breaking the page. */
+/* -------- 4. SMOOTH SCROLL -------------------------------- */
 const lenis = typeof Lenis !== "undefined"
   ? new Lenis({ duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) })
   : null;
@@ -114,9 +118,9 @@ const lenis = typeof Lenis !== "undefined"
 if (lenis) {
   const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
+  if (hasGSAP) lenis.on("scroll", ScrollTrigger.update);
 }
 
-/* Smooth in-page anchor links */
 document.querySelectorAll('a[href^="#"]').forEach((link) => {
   link.addEventListener("click", (e) => {
     const target = document.querySelector(link.getAttribute("href"));
@@ -127,25 +131,132 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
   });
 });
 
-if (window.gsap) {
-  gsap.registerPlugin(ScrollTrigger);
-  if (lenis) lenis.on("scroll", ScrollTrigger.update);
-
-  gsap.utils.toArray("[data-reveal]").forEach((el) => {
-    gsap.to(el, {
-      opacity: 1, y: 0, duration: 1, ease: "power3.out",
-      scrollTrigger: { trigger: el, start: "top 90%" },
-    });
-  });
-
-  /* Hero reveals fire on load */
-  gsap.to(".hero [data-reveal]", {
-    opacity: 1, y: 0, duration: 1.1, ease: "power3.out", stagger: 0.12, delay: 0.2,
+/* -------- 5. ANIMATIONS ----------------------------------- */
+/* Reveal one element's text one line at a time, triggered on scroll. */
+function revealLinesOnScroll(el) {
+  if (!el) return;
+  if (!hasSplit) {                    /* fallback: simple fade-up */
+    gsap.set(el, { opacity: 0, y: 28 });
+    gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: "power3.out",
+      scrollTrigger: { trigger: el, start: "top 88%" } });
+    return;
+  }
+  SplitText.create(el, {
+    type: "lines", mask: "lines", linesClass: "split-line", autoSplit: true,
+    onSplit(self) {
+      return gsap.from(self.lines, {
+        yPercent: 110, duration: 1, ease: "power4.out", stagger: 0.12,
+        scrollTrigger: { trigger: el, start: "top 85%" },
+      });
+    },
   });
 }
 
-/* -------- 5. SHOWREEL MODAL ------------------------------- */
-/* Plays assets/showreel.mp4 with sound + controls. */
+/* Reveal lines immediately (used for the hero after the intro). */
+function revealLinesNow(el, delay = 0) {
+  if (!el) return null;
+  if (!hasSplit) {
+    gsap.set(el, { opacity: 0, y: 28 });
+    return gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: "power3.out", delay });
+  }
+  const split = SplitText.create(el, { type: "lines", mask: "lines", linesClass: "split-line" });
+  return gsap.from(split.lines, {
+    yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.12, delay,
+  });
+}
+
+/* Curtain-reveal images: unmask upward while the picture scales down. */
+function revealMedia(list) {
+  list.forEach((el) => {
+    const inner = el.querySelector("img, video") || el;
+    gsap.set(el, { clipPath: "inset(0 0 100% 0)" });
+    gsap.set(inner, { scale: 1.2 });
+    ScrollTrigger.create({
+      trigger: el, start: "top 88%", once: true,
+      onEnter() {
+        gsap.to(el, { clipPath: "inset(0% 0 0% 0)", duration: 1.1, ease: "power4.out" });
+        gsap.to(inner, { scale: 1, duration: 1.3, ease: "power4.out" });
+      },
+    });
+  });
+}
+
+/* Subtly skew the work grid based on how fast you're scrolling. */
+function initSkew() {
+  const g = document.querySelector(".work__grid");
+  if (!g) return;
+  const setSkew = gsap.quickTo(g, "skewY", { duration: 0.5, ease: "power3" });
+  const clamp = gsap.utils.clamp(-3.5, 3.5);
+  ScrollTrigger.create({ onUpdate: (self) => setSkew(clamp(self.getVelocity() / -450)) });
+}
+
+/* The page-load intro: count up, then wipe away to reveal the hero. */
+function playIntro() {
+  const intro = document.getElementById("intro");
+  const count = document.getElementById("introCount");
+  document.body.classList.add("intro-lock");
+
+  if (reduceMotion || !hasGSAP) {
+    if (intro) intro.remove();
+    document.body.classList.remove("intro-lock");
+    if (hasGSAP) gsap.set(".hero [data-reveal]", { opacity: 1, y: 0 });
+    return;
+  }
+
+  if (lenis) lenis.stop();
+  const tl = gsap.timeline({
+    onComplete() {
+      if (lenis) lenis.start();
+      document.body.classList.remove("intro-lock");
+      if (intro) intro.remove();
+    },
+  });
+  const c = { v: 0 };
+  tl.to(c, { v: 100, duration: 1.1, ease: "power2.inOut",
+        onUpdate() { if (count) count.textContent = Math.round(c.v); } }, 0)
+    .to(".intro__logo", { yPercent: -30, opacity: 0, duration: 0.6, ease: "power3.in" }, 0.95)
+    .to(".intro__count", { opacity: 0, duration: 0.4 }, 0.95)
+    .to(intro, { yPercent: -100, duration: 0.9, ease: "power4.inOut" }, 1.15)
+    .add(revealHero, "-=0.55");
+}
+
+function revealHero() {
+  revealLinesNow(document.querySelector(".hero__title"), 0);
+  gsap.to(".hero [data-reveal]", {
+    opacity: 1, y: 0, duration: 1, ease: "power3.out", stagger: 0.12, delay: 0.2,
+  });
+}
+
+if (hasGSAP && !reduceMotion) {
+  /* Simple fade-ups for smaller bits (labels, filters, names, hero meta). */
+  gsap.utils.toArray("[data-reveal]")
+    .filter((el) => !el.closest(".hero"))
+    .forEach((el) => {
+      gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: "power3.out",
+        scrollTrigger: { trigger: el, start: "top 90%" } });
+    });
+
+  /* Line reveals for the big headings. */
+  revealLinesOnScroll(document.querySelector(".work__heading"));
+  revealLinesOnScroll(document.querySelector(".about__statement"));
+  revealLinesOnScroll(document.querySelector(".contact__email"));
+
+  /* Services rows stagger up as the list scrolls in. */
+  gsap.from(".services__row", {
+    opacity: 0, yPercent: 40, duration: 0.9, ease: "power3.out", stagger: 0.08,
+    scrollTrigger: { trigger: "#servicesList", start: "top 80%" },
+  });
+
+  /* Image curtain reveals + scroll skew. */
+  revealMedia(grid.querySelectorAll(".card__media"));
+  initSkew();
+
+  playIntro();
+} else if (hasGSAP) {
+  playIntro();   /* reduced-motion branch just clears the intro */
+}
+
+/* -------- 6. SHOWREEL MODAL ------------------------------- */
 const showreel = document.getElementById("showreel");
 const showreelVideo = document.getElementById("showreelVideo");
 
@@ -153,7 +264,7 @@ function openShowreel() {
   showreel.classList.add("is-open");
   showreel.setAttribute("aria-hidden", "false");
   showreelVideo.currentTime = 0;
-  showreelVideo.play().catch(() => {});   /* no-op if the file isn't added yet */
+  showreelVideo.play().catch(() => {});
 }
 function closeShowreel() {
   showreel.classList.remove("is-open");
@@ -167,12 +278,10 @@ document.getElementById("closeShowreel").addEventListener("click", closeShowreel
 showreel.addEventListener("click", (e) => { if (e.target === showreel) closeShowreel(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeShowreel(); });
 
-/* -------- 6. SOUND TOGGLE (controls the hero video) ------- */
-/* The hero video autoplays muted (browsers require that). Clicking
-   the button here actually unmutes/mutes it — a real control now. */
+/* -------- 7. SOUND TOGGLE (controls the hero video) ------- */
 const soundBtn = document.getElementById("soundToggle");
 const heroVideo = document.getElementById("heroVideo");
-soundBtn.classList.add("is-muted");   /* starts muted, matching the video */
+soundBtn.classList.add("is-muted");
 soundBtn.addEventListener("click", () => {
   const muted = soundBtn.classList.toggle("is-muted");
   if (heroVideo) {
@@ -181,14 +290,12 @@ soundBtn.addEventListener("click", () => {
   }
 });
 
-/* -------- 7. CUSTOM CURSOR -------------------------------- */
+/* -------- 8. CUSTOM CURSOR -------------------------------- */
 initCursor();
 
-/* Shared cursor logic (used by both pages). Only runs on real-mouse
-   devices, matching the CSS media query. */
 function initCursor() {
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  if (!window.gsap) return;
+  if (!hasGSAP) return;
 
   const cursor = document.getElementById("cursor");
   const label = document.getElementById("cursorLabel");
@@ -197,21 +304,19 @@ function initCursor() {
 
   window.addEventListener("mousemove", (e) => { moveX(e.clientX); moveY(e.clientY); });
 
-  /* Grow over any clickable element */
-  document.querySelectorAll("a, button").forEach((el) => {
-    el.addEventListener("mouseenter", () => cursor.classList.add("is-hover"));
-    el.addEventListener("mouseleave", () => cursor.classList.remove("is-hover"));
-  });
-
-  /* Over anything with data-cursor-label, show that word inside the dot */
   document.addEventListener("mouseover", (e) => {
-    const el = e.target.closest("[data-cursor-label]");
-    if (el) { label.textContent = el.dataset.cursorLabel; cursor.classList.add("is-label"); }
+    if (e.target.closest("a, button")) cursor.classList.add("is-hover");
+    const labelled = e.target.closest("[data-cursor-label]");
+    if (labelled) { label.textContent = labelled.dataset.cursorLabel; cursor.classList.add("is-label"); }
   });
   document.addEventListener("mouseout", (e) => {
-    const el = e.target.closest("[data-cursor-label]");
+    if (e.target.closest("a, button") &&
+        !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("a, button"))) {
+      cursor.classList.remove("is-hover");
+    }
+    const labelled = e.target.closest("[data-cursor-label]");
     const to = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("[data-cursor-label]");
-    if (el && !to) cursor.classList.remove("is-label");
+    if (labelled && !to) cursor.classList.remove("is-label");
   });
 
   document.addEventListener("mouseleave", () => (cursor.style.opacity = "0"));
